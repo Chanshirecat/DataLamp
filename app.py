@@ -1,7 +1,5 @@
-import subprocess
-import sys
-from pathlib import Path
 import streamlit as st
+from clusterStates_dots import generate_map
 
 st.set_page_config(
     page_title="Computational Pipeline",
@@ -9,17 +7,9 @@ st.set_page_config(
     layout="centered",
 )
 
-#Paths
-BASE_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = BASE_DIR / "Output"
 SVG_FILENAME = "HorsePopulationMap.svg"
 PNG_FILENAME = "HorsePopulationMap.png"
 
-svg_path = OUTPUT_DIR / SVG_FILENAME
-png_path = OUTPUT_DIR / PNG_FILENAME
-script_path = BASE_DIR / "clusterStates_dots.py"
-
-#Dialog Pop-Ups
 @st.dialog("How the App works")
 def show_info_dialog():
     st.write(
@@ -38,7 +28,6 @@ def show_about_dialog():
         "The app shows the computational pipeline for the translation of complex geospatial population datasets into a 2D map of the United States, showing the Wild Horse and Burro Population in North America."
     )
 
-#Header
 header_col1, header_col2, header_col3 = st.columns([6, 1, 1])
 with header_col1:
     st.title("3D Data Physicalization Lamp - Pipeline")
@@ -49,8 +38,6 @@ with header_col3:
     if st.button("About", help="Project Background"):
         show_about_dialog()
 
-
-#Sidebar Controls
 st.sidebar.header("Map Configuration")
 
 color_palette = st.sidebar.selectbox(
@@ -68,34 +55,26 @@ st.sidebar.divider()
 include_state_boundaries = st.sidebar.checkbox("Render US State Boundaries", value=True)
 include_state_labels = st.sidebar.checkbox("Show State Names", value=True)
 
-#Clean parameters for backend script
 palette_choice = color_palette.split()[0].lower()
 
-#execute pipeline whenever any sidebar widget changes
 generation_ok = False
+svg_path = None
+png_path = None
+
 with st.spinner("Updating cartographic map..."):
     try:
-        subprocess.run(
-            [
-                sys.executable,
-                str(script_path),
-                palette_choice,
-                str(include_state_boundaries),
-                str(include_state_labels),
-                canvas_size,
-                str(dot_scale),
-            ],
-            cwd=str(BASE_DIR),
-            capture_output=True,
-            text=True,
-            check=True,
+        svg_path, png_path = generate_map(
+            selected_palette=palette_choice,
+            show_state_borders=include_state_boundaries,
+            show_state_labels=include_state_labels,
+            size_preset=canvas_size,
+            dot_scale_factor=dot_scale,
+            save_png=True,
         )
         generation_ok = True
-    except subprocess.CalledProcessError as e:
-        st.error(f"Pipeline execution failed:\n{e.stderr}")
+    except Exception as e:
+        st.error(f"Pipeline execution failed: {e}")
 
-
-#Main Interface & Output Section
 if generation_ok:
     st.success("Map updated successfully!")
 
@@ -108,20 +87,17 @@ with col3:
     st.metric(label="State Labels", value="Visible" if include_state_labels else "Hidden")
 
 st.divider()
-
 st.subheader("Generated 2D Map Output")
 
-#Render preview
-if png_path.exists():
+if png_path and png_path.exists():
     st.image(str(png_path), caption="Generated Cartographic 2D Map", width="stretch")
-elif svg_path.exists():
+elif svg_path and svg_path.exists():
     st.image(str(svg_path), caption="Generated Cartographic 2D Map", width="stretch")
 else:
     st.info("Adjust settings in the sidebar to generate the map preview.")
 
-#Download files
-svg_data = svg_path.read_bytes() if svg_path.exists() else b""
-png_data = png_path.read_bytes() if png_path.exists() else b""
+svg_data = svg_path.read_bytes() if (svg_path and svg_path.exists()) else b""
+png_data = png_path.read_bytes() if (png_path and png_path.exists()) else b""
 
 dl_col1, dl_col2 = st.columns(2)
 with dl_col1:
