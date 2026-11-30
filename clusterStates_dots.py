@@ -34,7 +34,7 @@ PAGE_ASPECT = PAGE_WIDTH_IN / PAGE_HEIGHT_IN
 BASE_DIR = Path(__file__).resolve().parent
 
 herd_data_path = BASE_DIR / "Data" / "Merged_Herd_Population_Location.csv"
-us_states_path = BASE_DIR.parent / "US States" / "us-state-boundaries.geojson"
+us_states_path = BASE_DIR / "Data" / "US States" / "us-state-boundaries.geojson"
 output_dir = BASE_DIR / "Output"
 output_dir.mkdir(parents=True, exist_ok=True)
 

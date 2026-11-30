@@ -1,5 +1,5 @@
-import os
 import subprocess
+import sys
 from pathlib import Path
 import streamlit as st
 
@@ -9,17 +9,17 @@ st.set_page_config(
     layout="centered",
 )
 
-# Paths
+#Paths
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "Output"
-SVG_FILENAME = "Screen_Ready_Horse_Lamp_12x18.svg"
-PNG_FILENAME = "Screen_Ready_Horse_Lamp_12x18_preview.png"
+SVG_FILENAME = "HorsePopulationMap.svg"
+PNG_FILENAME = "HorsePopulationMap.png"
 
 svg_path = OUTPUT_DIR / SVG_FILENAME
 png_path = OUTPUT_DIR / PNG_FILENAME
 script_path = BASE_DIR / "clusterStates_dots.py"
 
-# Dialog Pop-Ups
+#Dialog Pop-Ups
 @st.dialog("How the App works")
 def show_info_dialog():
     st.write(
@@ -38,7 +38,7 @@ def show_about_dialog():
         "The app shows the computational pipeline for the translation of complex geospatial population datasets into a 2D map of the United States, showing the Wild Horse and Burro Population in North America."
     )
 
-# Header
+#Header
 header_col1, header_col2, header_col3 = st.columns([6, 1, 1])
 with header_col1:
     st.title("3D Data Physicalization Lamp - Pipeline")
@@ -50,7 +50,7 @@ with header_col3:
         show_about_dialog()
 
 
-# SIDEBAR CONTROLS
+#Sidebar Controls
 st.sidebar.header("Map Configuration")
 
 color_palette = st.sidebar.selectbox(
@@ -68,32 +68,36 @@ st.sidebar.divider()
 include_state_boundaries = st.sidebar.checkbox("Render US State Boundaries", value=True)
 include_state_labels = st.sidebar.checkbox("Show State Names", value=True)
 
-# Clean parameters for backend script
+#Clean parameters for backend script
 palette_choice = color_palette.split()[0].lower()
 
-# Automatically execute pipeline whenever any sidebar widget changes
+#execute pipeline whenever any sidebar widget changes
+generation_ok = False
 with st.spinner("Updating cartographic map..."):
     try:
         subprocess.run(
             [
-                "python",
+                sys.executable,
                 str(script_path),
                 palette_choice,
                 str(include_state_boundaries),
                 str(include_state_labels),
                 canvas_size,
-                str(dot_scale)
+                str(dot_scale),
             ],
+            cwd=str(BASE_DIR),
             capture_output=True,
             text=True,
-            check=True
+            check=True,
         )
+        generation_ok = True
     except subprocess.CalledProcessError as e:
-        st.error(f"Pipeline execution failed: {e.stderr}")
+        st.error(f"Pipeline execution failed:\n{e.stderr}")
 
 
-# MAIN INTERFACE & OUTPUT SECTION
-st.success("Map updated successfully!")
+#Main Interface & Output Section
+if generation_ok:
+    st.success("Map updated successfully!")
 
 col1, col2, col3 = st.columns(3)
 with col1:
@@ -107,25 +111,17 @@ st.divider()
 
 st.subheader("Generated 2D Map Output")
 
-# Render live preview
-if os.path.exists(png_path):
+#Render preview
+if png_path.exists():
     st.image(str(png_path), caption="Generated Cartographic 2D Map", width="stretch")
-elif os.path.exists(svg_path):
+elif svg_path.exists():
     st.image(str(svg_path), caption="Generated Cartographic 2D Map", width="stretch")
 else:
     st.info("Adjust settings in the sidebar to generate the map preview.")
 
-# Download binary files
-svg_data = b""
-png_data = b""
-
-if os.path.exists(svg_path):
-    with open(svg_path, "rb") as f:
-        svg_data = f.read()
-
-if os.path.exists(png_path):
-    with open(png_path, "rb") as f:
-        png_data = f.read()
+#Download files
+svg_data = svg_path.read_bytes() if svg_path.exists() else b""
+png_data = png_path.read_bytes() if png_path.exists() else b""
 
 dl_col1, dl_col2 = st.columns(2)
 with dl_col1:
@@ -134,7 +130,8 @@ with dl_col1:
         data=svg_data,
         file_name=SVG_FILENAME,
         mime="image/svg+xml",
-        width="stretch"
+        disabled=not bool(svg_data),
+        width="stretch",
     )
 with dl_col2:
     st.download_button(
@@ -142,5 +139,6 @@ with dl_col2:
         data=png_data,
         file_name=PNG_FILENAME,
         mime="image/png",
-        width="stretch"
+        disabled=not bool(png_data),
+        width="stretch",
     )
