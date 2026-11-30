@@ -11,7 +11,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, P
 from shapely.ops import substring, unary_union
 
 
-#CUSTOM CONFIGURATION FROM STREAMLIT ARGUMENTS
+#Configuration from Streamlit
 selected_palette = sys.argv[1].lower() if len(sys.argv) > 1 else "viridis"
 show_state_borders = sys.argv[2].lower() == "true" if len(sys.argv) > 2 else True
 show_state_labels = sys.argv[3].lower() == "true" if len(sys.argv) > 3 else True
@@ -19,12 +19,12 @@ size_preset = sys.argv[4] if len(sys.argv) > 4 else "18x12 Lamp Artboard"
 dot_scale_factor = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
 
 
-#SIZE & ARTBOARD CONFIGURATION
+#Artboard Configuration
 if size_preset == "A4 Landscape (11.7 x 8.27 in)":
     PAGE_WIDTH_IN, PAGE_HEIGHT_IN = 11.7, 8.27
 elif size_preset == "1080p HD (16 x 9 in)":
     PAGE_WIDTH_IN, PAGE_HEIGHT_IN = 16.0, 9.0
-else:  # Default Size
+else:  #default Size
     PAGE_WIDTH_IN, PAGE_HEIGHT_IN = 18.0, 12.0
 
 PAGE_ASPECT = PAGE_WIDTH_IN / PAGE_HEIGHT_IN
@@ -33,13 +33,13 @@ PAGE_ASPECT = PAGE_WIDTH_IN / PAGE_HEIGHT_IN
 #Paths
 BASE_DIR = Path(__file__).resolve().parent
 
-herd_data_path = BASE_DIR.parent / "Merged_Herd_Population_Location.csv"
+herd_data_path = BASE_DIR / "Data" / "Merged_Herd_Population_Location.csv"
 us_states_path = BASE_DIR.parent / "US States" / "us-state-boundaries.geojson"
 output_dir = BASE_DIR / "Output"
 output_dir.mkdir(parents=True, exist_ok=True)
 
-output_svg = output_dir / "Screen_Ready_Horse_Lamp_12x18.svg"
-output_preview_png = output_dir / "Screen_Ready_Horse_Lamp_12x18_preview.png"
+output_svg = output_dir / "HorsePopulationMap.svg"
+output_preview_png = output_dir / "HorsePopulationMap.png"
 
 
 #Settings & Styling
@@ -309,7 +309,7 @@ def draw_map(save_path, save_png=True):
     state_line_width = STATE_BORDER_WIDTH if show_state_borders else 0.0
     states.boundary.plot(ax=ax, color=MAP_GRAY, linewidth=state_line_width, zorder=1)
 
-    #Population Dots
+    #Population Points
     cutout_gdf.plot(ax=ax, facecolor="none", edgecolor=DOT_BORDER_COLOR, linewidth=DOT_BORDER_WIDTH, zorder=5)
 
     #Affected States Dashed Borders

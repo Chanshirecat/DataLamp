@@ -5,7 +5,7 @@ import pandas as pd
 #directory location
 script_dir = Path(__file__).resolve().parent
 
-#Input and Output paths
+#paths
 pdf_path = script_dir / "Data" / "BLM Herd Area and Herd Management Area Statistics.pdf"
 output_excel_path = script_dir / "Data" / "Final_Cleaned_Population_Data.xlsx"
 output_csv_path = script_dir / "Data" / "Final_Cleaned_Population_Data.csv"
@@ -44,7 +44,7 @@ df_population = pd.DataFrame(states_data)
 print("\nSTATES WITH ACTIVE POPULATIONS")
 print(df_population.to_string(index=False))
 
-#Save cleaned data to the Data folder
+#Save cleaned data
 df_population.to_excel(output_excel_path, index=False)
 df_population.to_csv(output_csv_path, index=False)
 
