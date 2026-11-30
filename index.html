@@ -9,19 +9,24 @@
   <body>
     <div id="root"></div>
     <script src="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.75.0/build/stlite.js"></script>
-    <script>
-      stlite.mount(
-        {
-          requirements: ["pandas", "plotly"],
-          entrypoint: "app.py",
-          files: {
-            "app.py": { url: "./app.py" }
-            // Add local data files here if needed, e.g.:
-            // "data.csv": { url: "./data.csv" }
-          },
+   <script>
+  stlite.mount(
+    {
+      requirements: ["pandas", "numpy", "geopandas", "shapely", "matplotlib"],
+      entrypoint: "app.py",
+      files: {
+        "app.py": { url: "./app.py" },
+        "clusterStates_dots.py": { url: "./clusterStates_dots.py" },
+        "Data/Merged_Herd_Population_Location.csv": {
+          url: "./Data/Merged_Herd_Population_Location.csv"
         },
-        document.getElementById("root")
-      );
-    </script>
+        "Data/US States/us-state-boundaries.geojson": {
+          url: "./Data/US%20States/us-state-boundaries.geojson"
+        }
+      }
+    },
+    document.getElementById("root")
+  );
+</script>
   </body>
 </html>
